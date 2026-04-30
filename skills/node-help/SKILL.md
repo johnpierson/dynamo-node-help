@@ -45,8 +45,18 @@ ___
 - First sentence: `This node [verb] [what].` — always this pattern
 - Subsequent sentences: explain behavior, inputs, outputs, filtering logic, or construction approach
 - Final 1–2 sentences: concrete example scenario — what inputs the user provides and what the output represents
-- Assume domain knowledge (Revit, Dynamo, structural engineering) — no basics explained
 - Technical terms exact: Fx/Fy/Fz/Mx/My/Mz, analytical member, connection node, zone, load case, etc.
+
+**Writing approach — Feynman technique:**
+
+Before drafting, work through these steps internally (do not output them):
+
+1. **State it plainly** — in one sentence, what does this node do? No jargon, no qualifiers. If you can't say it simply, you don't understand it well enough yet.
+2. **Find the hard part** — what concept in this node would confuse someone encountering it for the first time? A zone? A load case? A connection node?
+3. **Explain the hard part with an analogy or plain language** — anchor it to something concrete before using the technical term. E.g., "A connection node groups the structural members at a single joint — like a label for everything that meets at one point."
+4. **Write the paragraph** — plain statement → mechanism explained simply (with analogy if needed) → concrete example that makes it real.
+
+The goal: a colleague who knows Revit but has never seen this node should finish the paragraph knowing exactly what to feed it and what they'll get back. Technical precision is kept; assumed context is not.
 
 **`## Example File` section:**
 - Single image reference: `![ClassName.MethodName](./FullyQualifiedName_img.jpg)`
