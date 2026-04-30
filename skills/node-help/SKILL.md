@@ -1,18 +1,26 @@
 ---
 name: node-help
 description: >
-  Generates .md documentation for DynamoRevit node help files in the fallback_docs format.
+  Generates .md documentation for DynamoRevit node help files in the fallback_docs format,
+  and can build live Dynamo graphs via the dynamo-mcp MCP server.
   Produces correctly structured In Depth + Example File sections matching
   doc/distrib/NodeHelpFiles/en-US/fallback_docs/ convention.
   Use when the user wants to write or draft node documentation for DynamoRevit nodes,
-  invokes /node-help, or asks to document a Dynamo node.
+  build a Dynamo graph, invokes /node-help, or asks to document or demo a Dynamo node.
 ---
 
-Generate a node help file for the DynamoRevit `fallback_docs` directory.
+Two capabilities, usable together or independently:
+
+1. **Document** — generate a `fallback_docs` `.md` file for a node
+2. **Build** — create a live Dynamo graph demonstrating the node via `dynamo-mcp`
+
+---
+
+## Capability 1: Generate Node Help File
 
 Target directory: `doc/distrib/NodeHelpFiles/en-US/fallback_docs/`
 
-## Format
+### Format
 
 Every file has exactly two sections — no additions, no deviations:
 
@@ -27,7 +35,7 @@ ___
 ![ShortNodeName](./FullyQualifiedNodeName_img.jpg)
 ```
 
-## Rules
+### Rules
 
 **Filename:** fully qualified namespace path, e.g. `AdvanceSteel.ConnectionAutomation.Nodes.Filter.ByZoneType.md`
 
@@ -45,7 +53,7 @@ ___
 - Short name (last two segments) in the alt text brackets
 - Full qualified name (no `.md`) in the path
 
-## Examples
+### Examples
 
 **`AdvanceSteel.ConnectionAutomation.Nodes.ConnectionNode.Zones.md`**
 ```markdown
@@ -75,20 +83,91 @@ ___
 ![Filter.ByAnalysisResults](./AdvanceSteel.ConnectionAutomation.Nodes.Filter.ByAnalysisResults_img.jpg)
 ```
 
+---
+
+## Capability 2: Build a Dynamo Graph (via dynamo-mcp)
+
+Use the `dynamo-mcp` MCP server to create a live graph demonstrating the node.
+
+### Standard workflow
+
+1. `get_workspace_info` — check current workspace state before touching anything
+2. `get_nodes_info` — look up `creationName` for every node type needed (always do this; never guess creation names)
+3. `create_nodes` — batch-create all nodes in one call; position left-to-right (≥300px apart)
+4. `connect_nodes` — batch-wire all connections in one call
+5. `set_node_value` — set initial values on input nodes if needed
+6. `create_group` + `assign_group_styles` — group related nodes; use Inputs/Actions/Outputs styles
+7. `create_notes` — pin notes to key input nodes explaining what to set and why
+8. `auto_layout_workspace` — clean up layout if graph is complex
+9. `run_workspace` — execute and verify outputs
+10. `set_workspace_description` with `isUserRequest=false`, then `save_workspace`
+
+### Key rules
+
+- Always call `get_nodes_info` before `create_nodes` — node `creationName` may include `@` overload signatures
+- Batch creates, connects, and style assignments — one call each, not one per node
+- Left-to-right data flow; input nodes on left, outputs/Watch nodes on right
+- Pin notes to input nodes that need user guidance; leave function nodes unnoted unless non-obvious
+- Group styles: Inputs (pink) for input parameter nodes, Actions (green) for processing, Outputs (orange) for results
+- After `run_workspace`, check `get_node_output_values` if results need verification
+
+### Available dynamo-mcp tools
+
+| Tool | Purpose |
+|------|---------|
+| `get_workspace_info` | Full workspace state — nodes, connectors, groups, notes |
+| `get_nodes_info` | Discover node `creationName` by search term |
+| `create_nodes` | Batch-create nodes at X/Y positions |
+| `connect_nodes` | Batch-create connectors between ports (zero-indexed) |
+| `disconnect_nodes` | Remove connectors between nodes |
+| `set_node_value` | Set value on input nodes (Number, String, Code Block, etc.) |
+| `set_node_lacing` | Set lacing: Auto / Shortest / Longest / CrossProduct |
+| `set_node_property` | Freeze, hide preview, mark as Input/Output |
+| `rename_node` | Rename any node |
+| `delete_node` | Remove nodes by GUID |
+| `create_group` | Create annotation group around node GUIDs |
+| `assign_group_styles` | Batch-apply Inputs/Actions/Outputs/Review styles |
+| `get_available_group_styles` | List default + custom group styles |
+| `ungroup_by_guid` / `ungroup_by_title` | Remove groups |
+| `create_notes` | Add pinned or free-floating notes |
+| `update_notes` / `delete_notes` | Edit or remove notes |
+| `set_note_state` | Pin note to a node |
+| `run_workspace` | Execute current workspace |
+| `save_workspace` | Save; auto-appends timestamp on first save |
+| `auto_layout_workspace` | Auto-arrange all nodes |
+| `set_workspace_description` | Update tool + graph descriptions |
+| `get_node_output_values` | Read computed output values |
+| `get_node_connections` | Inspect connections on a node |
+| `get_node_property` | Read node UI flags |
+| `get_node_lacing` | Read lacing strategy |
+| `select_nodes` | Select nodes in UI |
+| `get_selection` | Get currently selected elements |
+| `get_notes` | List all notes |
+| `edit_graph_from_path` | Open a .dyn file for editing |
+| `run_graph_from_path` | Run a .dyn file |
+| `get_graph_info_from_path` | Get metadata from a .dyn file |
+| `get_graphs_info_from_path` | Scan folder for .dyn files |
+| `get_available_graphs_folders` | List known graph folders |
+| `getInstallationInfo` | Dynamo version and host info |
+
+---
+
 ## Task
 
-`$ARGUMENTS` is the node to document. It may be:
-- A fully qualified name: `AnalyticalAutomation.AnalyticalElements.AnalyticalMember.ByCurve`
-- A name plus description: `AdvanceSteel.ConnectionAutomation.Nodes.Filter.ByZoneType — filters connection nodes by zone type`
-- A plain description of what the node does
+`$ARGUMENTS` is the node or task to handle. Determine intent:
 
-If `$ARGUMENTS` is empty or insufficient, ask the user for:
-1. Fully qualified node name (Namespace.Class.Method)
-2. What the node does — inputs, outputs, filtering/construction behavior
-3. A concrete example scenario — what a user would feed in and what comes out
+- **Doc only** — user wants a `.md` file for fallback_docs
+- **Graph only** — user wants a live Dynamo graph built
+- **Both** — generate the `.md` and build a matching graph (common when developing new nodes)
 
-Once you have enough information:
-1. State the suggested filename
-2. Output the complete `.md` file content, ready to copy into the fallback_docs directory
+If `$ARGUMENTS` is empty or ambiguous, ask:
+1. Fully qualified node name (Namespace.Class.Method) or description
+2. What the node does — inputs, outputs, behavior
+3. A concrete example scenario
+4. Whether to just generate docs, build a graph, or both
 
-Do not create the file — output the content only for the user to review and place.
+**For docs:** output the suggested filename and complete `.md` content. Do not write the file.
+
+**For graph:** follow the standard workflow above. Call `get_nodes_info` first — always.
+
+**For both:** generate docs first, then build the graph so the example scenario in the docs matches what's in the workspace.

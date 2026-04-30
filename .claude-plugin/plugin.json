@@ -4,5 +4,28 @@
   "author": {
     "name": "John Pierson",
     "url": "https://github.com/johnpierson"
+  },
+  "mcpServers": {
+    "dynamo-mcp": {
+      "type": "sse",
+      "url": "http://localhost:8080/mcp"
+    }
+  },
+  "userConfig": {
+    "environment": {
+      "type": "string",
+      "description": "Deployment environment",
+      "default": "prd"
+    },
+    "maxTokens": {
+      "type": "number",
+      "description": "Max tokens for DynamoMCP responses",
+      "default": 5000
+    },
+    "temperature": {
+      "type": "number",
+      "description": "Temperature for DynamoMCP responses",
+      "default": 0.7
+    }
   }
 }
