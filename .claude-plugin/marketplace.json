@@ -1,0 +1,17 @@
+{
+  "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
+  "name": "dynamo-node-help",
+  "description": "Generates DynamoRevit node help .md files matching the fallback_docs format.",
+  "owner": {
+    "name": "John Pierson",
+    "url": "https://github.com/johnpierson"
+  },
+  "plugins": [
+    {
+      "name": "dynamo-node-help",
+      "description": "Generate .md node help files for DynamoRevit fallback_docs.",
+      "source": "./",
+      "category": "productivity"
+    }
+  ]
+}

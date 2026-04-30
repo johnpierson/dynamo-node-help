@@ -1,0 +1,8 @@
+{
+  "name": "dynamo-node-help",
+  "description": "Generates DynamoRevit node help .md files in the fallback_docs format.",
+  "author": {
+    "name": "John Pierson",
+    "url": "https://github.com/johnpierson"
+  }
+}
