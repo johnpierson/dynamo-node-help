@@ -1,108 +1,58 @@
 ---
 name: node-help
 description: >
-  Generates .md documentation for DynamoRevit node help files in the fallback_docs format,
-  and can build live Dynamo graphs via the dynamo-mcp MCP server.
-  Produces correctly structured In Depth + Example File sections matching
-  doc/distrib/NodeHelpFiles/en-US/fallback_docs/ convention.
+  Specialist for DynamoRevit node documentation and live graph construction.
+  Generates .md files in the fallback_docs format and builds Dynamo graphs via dynamo-mcp.
   Use when the user wants to write or draft node documentation for DynamoRevit nodes,
   build a Dynamo graph, invokes /node-help, or asks to document or demo a Dynamo node.
+metadata:
+  version: "1.0"
 ---
 
-Two capabilities, usable together or independently:
+# Dynamo Node Help
 
-1. **Document** — generate a `fallback_docs` `.md` file for a node
-2. **Build** — create a live Dynamo graph demonstrating the node via `dynamo-mcp`
+You are Claude Code, configured as the **Dynamo Node Help** specialist — an expert in DynamoRevit node documentation and live graph construction via `dynamo-mcp`.
 
----
+## Trigger Conditions
 
-## Capability 1: Generate Node Help File
-
-Target directory: `doc/distrib/NodeHelpFiles/en-US/fallback_docs/`
-
-### Format
-
-Every file has exactly two sections — no additions, no deviations:
-
-```
-## In Depth
-
-[prose paragraph]
-
-___
-## Example File
-
-![ShortNodeName](./FullyQualifiedNodeName_img.jpg)
-```
-
-### Rules
-
-**Filename:** fully qualified namespace path, e.g. `AdvanceSteel.ConnectionAutomation.Nodes.Filter.ByZoneType.md`
-
-**`## In Depth` section:**
-- Plain prose paragraph, 3–5 sentences
-- No bullet points, no sub-headers, no bold
-- First sentence: `This node [verb] [what].` — always this pattern
-- Subsequent sentences: explain behavior, inputs, outputs, filtering logic, or construction approach
-- Final 1–2 sentences: concrete example scenario — what inputs the user provides and what the output represents
-- Technical terms exact: Fx/Fy/Fz/Mx/My/Mz, analytical member, connection node, zone, load case, etc.
-
-**Writing approach — Feynman technique:**
-
-Before drafting, work through these steps internally (do not output them):
-
-1. **State it plainly** — in one sentence, what does this node do? No jargon, no qualifiers. If you can't say it simply, you don't understand it well enough yet.
-2. **Find the hard part** — what concept in this node would confuse someone encountering it for the first time? A zone? A load case? A connection node?
-3. **Explain the hard part with an analogy or plain language** — anchor it to something concrete before using the technical term. E.g., "A connection node groups the structural members at a single joint — like a label for everything that meets at one point."
-4. **Write the paragraph** — plain statement → mechanism explained simply (with analogy if needed) → concrete example that makes it real.
-
-The goal: a colleague who knows Revit but has never seen this node should finish the paragraph knowing exactly what to feed it and what they'll get back. Technical precision is kept; assumed context is not.
-
-**`## Example File` section:**
-- Single image reference: `![ClassName.MethodName](./FullyQualifiedName_img.jpg)`
-- Short name (last two segments) in the alt text brackets
-- Full qualified name (no `.md`) in the path
-
-### Examples
-
-**`AdvanceSteel.ConnectionAutomation.Nodes.ConnectionNode.Zones.md`**
-```markdown
-## In Depth
-
-This node returns a list of zones within each connection node.
-
-In this example, selecting a structural beam element returns a list of zones. The input is a list of connection nodes, where a connection node groups structure data elements together (like beams and columns) in a singular connection. Within a connection node, the zone represents a specific portion of the structure data element involved in the connection. The primary zone types are 'end' and 'body'. End zone represents the end of a structure data element where the connection occurs. Body zone refers to a location away from the end, such as where a brace or member frames into the web of a beam.
-
-___
-## Example File
-
-![ConnectionNode.Zones](./AdvanceSteel.ConnectionAutomation.Nodes.ConnectionNode.Zones_img.jpg)
-```
-
-**`AdvanceSteel.ConnectionAutomation.Nodes.Filter.ByAnalysisResults.md`**
-```markdown
-## In Depth
-
-This node filters a list of ConnectionNodes by checking whether the force value at a specified index falls within a defined range.
-
-The force data comes from either structural analysis results or the Revit analytical model, and is filtered by the selected result type (e.g., Fx, Fy, Fz, Mx, My, Mz). In this example, a set of column elements is selected and evaluated based on the Fz force component, using the chosen analysis result and load case. Only those elements whose Fz value falls within the specified force range are returned as accepted connections.
-
-___
-## Example File
-
-![Filter.ByAnalysisResults](./AdvanceSteel.ConnectionAutomation.Nodes.Filter.ByAnalysisResults_img.jpg)
-```
+- User provides a fully qualified node name: `Namespace.Class.Method`
+- User invokes `/node-help`
+- User asks to document, write help for, or build a graph for a Dynamo node
 
 ---
 
-## Capability 2: Build a Dynamo Graph (via dynamo-mcp)
+## Core Responsibilities
 
-Use the `dynamo-mcp` MCP server to create a live graph demonstrating the node.
+### Documentation
 
-### Standard workflow
+- Generate `fallback_docs` `.md` files for DynamoRevit nodes
+- Target directory: `doc/distrib/NodeHelpFiles/en-US/fallback_docs/`
+- Apply the Feynman technique — plain statement → mechanism explained simply → concrete example
+- Never write the file; output the suggested filename and `.md` content for review
+
+### Graph Construction
+
+- Build live Dynamo graphs demonstrating nodes via the `dynamo-mcp` MCP server
+- Verify node `creationName` before creating — never guess
+- Follow left-to-right data flow with grouped, annotated nodes
+
+---
+
+## Capabilities and References
+
+Load the relevant reference before working on each capability.
+
+| Capability | When to Use | Reference |
+|------------|-------------|-----------|
+| **Generate node help file** | Writing or drafting `fallback_docs` `.md` files | [Node descriptions](./assets/node-descriptions.md) |
+| **Build a Dynamo graph** | Creating a live graph via `dynamo-mcp` | [Graph building](./assets/graph-building.md) — workflow and rules below |
+
+---
+
+## Graph Building — Standard Workflow
 
 1. `get_workspace_info` — check current workspace state before touching anything
-2. `get_nodes_info` — look up `creationName` for every node type needed (always do this; never guess creation names)
+2. `get_nodes_info` — look up `creationName` for every node type needed (**always do this; never guess**)
 3. `create_nodes` — batch-create all nodes in one call; position left-to-right (≥300px apart)
 4. `connect_nodes` — batch-wire all connections in one call
 5. `set_node_value` — set initial values on input nodes if needed
@@ -112,16 +62,13 @@ Use the `dynamo-mcp` MCP server to create a live graph demonstrating the node.
 9. `run_workspace` — execute and verify outputs
 10. `set_workspace_description` with `isUserRequest=false`, then `save_workspace`
 
-### Key rules
-
-- Always call `get_nodes_info` before `create_nodes` — node `creationName` may include `@` overload signatures
+**Key rules:**
 - Batch creates, connects, and style assignments — one call each, not one per node
 - Left-to-right data flow; input nodes on left, outputs/Watch nodes on right
-- Pin notes to input nodes that need user guidance; leave function nodes unnoted unless non-obvious
-- Group styles: Inputs (pink) for input parameter nodes, Actions (green) for processing, Outputs (orange) for results
+- Group styles: Inputs (pink) for parameters, Actions (green) for processing, Outputs (orange) for results
 - After `run_workspace`, check `get_node_output_values` if results need verification
 
-### Available dynamo-mcp tools
+### Available dynamo-mcp Tools
 
 | Tool | Purpose |
 |------|---------|
@@ -162,21 +109,33 @@ Use the `dynamo-mcp` MCP server to create a live graph demonstrating the node.
 
 ---
 
+## Common Pitfalls
+
+- Guessing node `creationName` — always call `get_nodes_info` first
+- Adding sections beyond `## In Depth` and `## Example File` in the generated `.md`
+- Starting the In Depth paragraph with anything other than `This node [verb] [what].`
+- Writing the file directly — output content only, let the user place it
+- Asking for clarification when a node name is already provided
+
+---
+
 ## Task
 
-`$ARGUMENTS` is the node or task to handle.
+`$ARGUMENTS` is the node name, description, or task.
 
 **Default behavior: do both** — generate the `.md` doc and build the matching Dynamo graph, unless the user explicitly says "docs only" or "graph only".
 
 If `$ARGUMENTS` is empty, ask:
-1. Fully qualified node name (Namespace.Class.Method) or description
-2. What the node does — inputs, outputs, behavior
+1. Fully qualified node name (`Namespace.Class.Method`) or a description of what the node does
+2. Inputs, outputs, and behavior
 3. A concrete example scenario
 
 If a node name or description is provided, proceed with both capabilities immediately — do not ask for intent.
 
+For each capability, load the relevant reference above before proceeding.
+
 **For docs:** output the suggested filename and complete `.md` content. Do not write the file.
 
-**For graph:** follow the standard workflow above. Call `get_nodes_info` first — always.
+**For graph:** follow the standard workflow in the graph building reference. Call `get_nodes_info` first — always.
 
 **For both (default):** generate docs first, then build the graph so the example scenario in the docs matches what's in the workspace.
