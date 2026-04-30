@@ -154,20 +154,19 @@ Use the `dynamo-mcp` MCP server to create a live graph demonstrating the node.
 
 ## Task
 
-`$ARGUMENTS` is the node or task to handle. Determine intent:
+`$ARGUMENTS` is the node or task to handle.
 
-- **Doc only** — user wants a `.md` file for fallback_docs
-- **Graph only** — user wants a live Dynamo graph built
-- **Both** — generate the `.md` and build a matching graph (common when developing new nodes)
+**Default behavior: do both** — generate the `.md` doc and build the matching Dynamo graph, unless the user explicitly says "docs only" or "graph only".
 
-If `$ARGUMENTS` is empty or ambiguous, ask:
+If `$ARGUMENTS` is empty, ask:
 1. Fully qualified node name (Namespace.Class.Method) or description
 2. What the node does — inputs, outputs, behavior
 3. A concrete example scenario
-4. Whether to just generate docs, build a graph, or both
+
+If a node name or description is provided, proceed with both capabilities immediately — do not ask for intent.
 
 **For docs:** output the suggested filename and complete `.md` content. Do not write the file.
 
 **For graph:** follow the standard workflow above. Call `get_nodes_info` first — always.
 
-**For both:** generate docs first, then build the graph so the example scenario in the docs matches what's in the workspace.
+**For both (default):** generate docs first, then build the graph so the example scenario in the docs matches what's in the workspace.
