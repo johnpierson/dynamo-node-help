@@ -13,16 +13,19 @@
   },
   "userConfig": {
     "environment": {
+      "title": "Environment",
       "type": "string",
       "description": "Deployment environment",
       "default": "prd"
     },
     "maxTokens": {
+      "title": "Max Tokens",
       "type": "number",
       "description": "Max tokens for DynamoMCP responses",
       "default": 5000
     },
     "temperature": {
+      "title": "Temperature",
       "type": "number",
       "description": "Temperature for DynamoMCP responses",
       "default": 0.7
